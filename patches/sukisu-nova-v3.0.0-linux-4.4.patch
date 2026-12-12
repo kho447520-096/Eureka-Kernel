@@ -646,3 +646,20 @@ diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
 @@ -429 +452 @@
 -        kernel_write(fp, &p->profile, sizeof(p->profile), &off);
 +        ksu_kernel_write(fp, &p->profile, sizeof(p->profile), &off);
+diff --git a/kernel/extension/cpu_spoof.c b/kernel/extension/cpu_spoof.c
+--- a/kernel/extension/cpu_spoof.c
++++ b/kernel/extension/cpu_spoof.c
+@@ -31,0 +32 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+@@ -33,0 +35 @@
++#endif
+@@ -83,0 +86,5 @@
++#if (defined(CONFIG_ARM64) || defined(__aarch64__)) && \
++    LINUX_VERSION_CODE < KERNEL_VERSION(4, 11, 0)
++    return -EOPNOTSUPP;
++#endif
++
+@@ -129,0 +137 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+@@ -209,0 +218 @@
++#endif
