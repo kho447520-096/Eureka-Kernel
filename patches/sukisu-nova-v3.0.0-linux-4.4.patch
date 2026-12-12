@@ -646,3 +646,16 @@ diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
 @@ -429 +452 @@
 -        kernel_write(fp, &p->profile, sizeof(p->profile), &off);
 +        ksu_kernel_write(fp, &p->profile, sizeof(p->profile), &off);
+diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
+--- a/kernel/policy/app_profile.c
++++ b/kernel/policy/app_profile.c
+@@ -60,0 +61 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0)
+@@ -61,0 +63,3 @@
++#else
++        GROUP_AT(group_info, i) = kgid;
++#endif
+@@ -105,0 +110 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0)
+@@ -106,0 +112 @@
++#endif
