@@ -56,3 +56,8 @@ diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
 @@ -16 +16 @@
 -#include <linux/compiler_types.h>
 +#include <linux/compiler.h>
+diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
+--- a/kernel/feature/sucompat.c
++++ b/kernel/feature/sucompat.c
+@@ -8 +8,0 @@
+-#include <linux/pgtable.h>

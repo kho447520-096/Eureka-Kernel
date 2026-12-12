@@ -7,6 +7,12 @@ on:
         description: "Branch to build (leave as is)"
         required: true
         default: "R15-Next"
+      target:
+        description: "Device target (all or one device)"
+        type: choice
+        required: true
+        default: "all"
+        options: [all, a10, a20, a20e, a30, a30s, a40]
       no_ksu:
         description: "Build WITHOUT KernelSU"
         type: boolean
@@ -20,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [a10, a20, a20e, a30, a30s, a40]
+        target: ${{ inputs.target == 'all' && fromJSON('["a10","a20","a20e","a30","a30s","a40"]') || fromJSON(format('["{0}"]', inputs.target)) }}
     steps:
       - name: Check out the kernel source
         uses: actions/checkout@v4
