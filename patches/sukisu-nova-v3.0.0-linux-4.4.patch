@@ -487,14 +487,27 @@ index 795d94d..2e335cc 100644
 diff --git a/kernel/infra/event_queue.c b/kernel/infra/event_queue.c
 --- a/kernel/infra/event_queue.c
 +++ b/kernel/infra/event_queue.c
-@@ -4,0 +5 @@
-+#include <linux/eventpoll.h>
+@@ -69 +69 @@ void ksu_event_queue_destroy(struct ksu_event_queue *queue)
+-    wake_up_interruptible_poll(&queue->read_wait, EPOLLHUP | POLLHUP);
++    wake_up_interruptible_poll(&queue->read_wait, POLLHUP);
+@@ -84 +84 @@ void ksu_event_queue_destroy(struct ksu_event_queue *queue)
+-    wake_up_interruptible_poll(&queue->read_wait, EPOLLHUP | POLLHUP);
++    wake_up_interruptible_poll(&queue->read_wait, POLLHUP);
+@@ -141 +141 @@ int ksu_event_queue_push(struct ksu_event_queue *queue, __u16 type, __u16 flags,
+-        wake_up_interruptible_poll(&queue->read_wait, EPOLLIN | EPOLLRDNORM);
++        wake_up_interruptible_poll(&queue->read_wait, POLLIN | POLLRDNORM);
+@@ -162 +162 @@ void ksu_event_queue_drop(struct ksu_event_queue *queue)
+-    wake_up_interruptible_poll(&queue->read_wait, EPOLLIN | EPOLLRDNORM);
++    wake_up_interruptible_poll(&queue->read_wait, POLLIN | POLLRDNORM);
 @@ -372 +373 @@
 -__poll_t ksu_event_queue_poll(struct ksu_event_queue *queue, struct file *file, poll_table *wait)
 +unsigned int ksu_event_queue_poll(struct ksu_event_queue *queue, struct file *file, poll_table *wait)
 @@ -374 +375 @@
 -    __poll_t mask = 0;
 +    unsigned int mask = 0;
+@@ -406 +406 @@ void ksu_event_queue_close(struct ksu_event_queue *queue)
+-    wake_up_interruptible_poll(&queue->read_wait, EPOLLHUP | POLLHUP);
++    wake_up_interruptible_poll(&queue->read_wait, POLLHUP);
 diff --git a/kernel/infra/event_queue.h b/kernel/infra/event_queue.h
 --- a/kernel/infra/event_queue.h
 +++ b/kernel/infra/event_queue.h
