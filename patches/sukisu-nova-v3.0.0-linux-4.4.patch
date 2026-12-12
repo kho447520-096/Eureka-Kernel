@@ -562,3 +562,51 @@ diff --git a/kernel/sulog/fd.c b/kernel/sulog/fd.c
 @@ -22 +22 @@
 -static __poll_t ksu_sulog_poll(struct file *file, poll_table *wait)
 +static unsigned int ksu_sulog_poll(struct file *file, poll_table *wait)
+diff --git a/kernel/manager/pkg_observer.c b/kernel/manager/pkg_observer.c
+--- a/kernel/manager/pkg_observer.c
++++ b/kernel/manager/pkg_observer.c
+@@ -64,0 +65 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+@@ -77,0 +79,16 @@
++#else
++static int ksu_handle_inode_event(struct fsnotify_group *group, struct inode *inode,
++                                  struct fsnotify_mark *inode_mark, struct fsnotify_mark *vfsmount_mark,
++                                  u32 mask, void *data, int data_type, const unsigned char *file_name, u32 cookie)
++{
++    if (!file_name)
++        return 0;
++    if (mask & FS_ISDIR)
++        return 0;
++    if (!strcmp((const char *)file_name, "packages.list")) {
++        pr_info("packages.list detected: %d\n", mask);
++        ksu_defer_track_throne();
++    }
++    return 0;
++}
++#endif
+@@ -79,0 +97 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+@@ -80,0 +99,3 @@
++#else
++    .handle_event = ksu_handle_inode_event,
++#endif
+@@ -82,0 +104,7 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 0, 0)
++static void ksu_free_mark(struct fsnotify_mark *mark)
++{
++    kfree(mark);
++}
++#endif
++
+@@ -90,0 +119 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+@@ -91,0 +121,3 @@
++#else
++    fsnotify_init_mark(m, ksu_free_mark);
++#endif
+@@ -93,0 +126 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+@@ -94,0 +128,3 @@
++#else
++    if (fsnotify_add_mark(m, g, inode, NULL, 0)) {
++#endif
