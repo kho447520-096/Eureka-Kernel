@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [a10, a20, a30, a30s, a40]
+        target: [a10, a20, a20e, a30, a30s, a40]
     steps:
       - name: Check out the kernel source
         uses: actions/checkout@v4
@@ -84,6 +84,7 @@ jobs:
           case "$TARGET" in
             a10) DEFCONFIG=exynos7885-a10_defconfig ;;
             a20) DEFCONFIG=exynos7885-a20_defconfig ;;
+            a20e) DEFCONFIG=exynos7885-a20e_defconfig ;;
             a30) DEFCONFIG=exynos7885-a30_defconfig ;;
             a30s) DEFCONFIG=exynos7885-a30s_defconfig ;;
             a40) DEFCONFIG=exynos7885-a40_defconfig ;;
