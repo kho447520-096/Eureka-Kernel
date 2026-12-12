@@ -32,3 +32,27 @@ diff --git a/kernel/Kbuild b/kernel/Kbuild
 @@ -1,1 +1,2 @@
 +ccflags-y += -D__nocfi=
  kernelsu-objs := core/init.o
+diff --git a/kernel/feature/sulog.c b/kernel/feature/sulog.c
+--- a/kernel/feature/sulog.c
++++ b/kernel/feature/sulog.c
+@@ -2 +2 @@
+-#include <linux/compiler_types.h>
++#include <linux/compiler.h>
+diff --git a/kernel/sulog/event.h b/kernel/sulog/event.h
+--- a/kernel/sulog/event.h
++++ b/kernel/sulog/event.h
+@@ -4 +4 @@
+-#include <linux/compiler_types.h>
++#include <linux/compiler.h>
+diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
+--- a/kernel/feature/sucompat.c
++++ b/kernel/feature/sucompat.c
+@@ -4 +4 @@
+-#include <linux/compiler_types.h>
++#include <linux/compiler.h>
+diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
+--- a/kernel/policy/allowlist.c
++++ b/kernel/policy/allowlist.c
+@@ -16 +16 @@
+-#include <linux/compiler_types.h>
++#include <linux/compiler.h>
