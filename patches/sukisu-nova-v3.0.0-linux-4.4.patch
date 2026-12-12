@@ -663,3 +663,16 @@ diff --git a/kernel/extension/cpu_spoof.c b/kernel/extension/cpu_spoof.c
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
 @@ -210,0 +219 @@
 +#endif
+diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration.c
+--- a/kernel/runtime/ksud_integration.c
++++ b/kernel/runtime/ksud_integration.c
+@@ -22,0 +23,6 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 8, 0)
++#define strncpy_from_user_nofault strncpy_from_user
++#define copy_from_user_nofault copy_from_user
++#define copy_to_user_nofault copy_to_user
++#endif
++
+@@ -378 +384 @@
+-        append_count = copy_to_iter(KERNEL_SU_RC + ksu_rc_pos, ksu_rc_len - ksu_rc_pos, to);
++        append_count = copy_to_iter((void *)(KERNEL_SU_RC + ksu_rc_pos), ksu_rc_len - ksu_rc_pos, to);
