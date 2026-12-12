@@ -1,4 +1,4 @@
-name: Build Eureka kernel - clang 18 + ReSukiSU 4.2.0-rc3
+name: Build Eureka kernel - clang 18 + SukiSU Nova 3.0.0
 
 on:
   workflow_dispatch:
@@ -49,19 +49,20 @@ jobs:
           toolchain/bin/clang --version
           toolchain/bin/ld.lld --version
 
-      - name: Configure ReSukiSU v4.2.0-rc3
+      - name: Configure SukiSU Nova v3.0.0
         run: |
-          git -C KernelSU fetch --depth 1 origin tag v4.2.0-rc3
-          git -C KernelSU checkout v4.2.0-rc3
-          test "$(git -C KernelSU rev-parse HEAD)" = "239e1e8871b8fcd51a6e5b3002e0ba522fdd99fb"
+          git -C KernelSU fetch --depth 1 origin tag v3.0.0
+          git -C KernelSU checkout v3.0.0
+          test "$(git -C KernelSU rev-parse HEAD)" = "c60f21b9e00e35e898f8d21e0612465b76b9beec"
+          sed -i 's/depends on KPROBES && EXT4_FS/depends on EXT4_FS/' KernelSU/kernel/Kconfig
           ln -sfn ../KernelSU/kernel drivers/kernelsu
           grep -q 'obj-$(CONFIG_KSU) += kernelsu/' drivers/Makefile
           grep -q 'source "drivers/kernelsu/Kconfig"' drivers/Kconfig
 
           if [ "${{ github.event.inputs.no_ksu }}" = "true" ]; then
-            echo "Building without ReSukiSU"
+            echo "Building without SukiSU Nova"
           else
-            echo "Building with ReSukiSU v4.2.0-rc3"
+            echo "Building with SukiSU Nova v3.0.0"
           fi
 
       - name: Build the kernel
@@ -75,7 +76,7 @@ jobs:
           export CROSS_COMPILE_ARM32=arm-linux-gnueabi-
           export KBUILD_BUILD_USER=Eureka
           export KBUILD_BUILD_HOST=Eureka.org
-          export LOCALVERSION=-NguyenKhanhHau-ReSukiSU-4.2.0-rc3
+          export LOCALVERSION=-NguyenKhanhHau-SukiSUNova-3.0.0
           export KERNEL_LOCALVERSION_NO_BRANCH=1
           export LD_LIBRARY_PATH="$PWD/toolchain/lib:${LD_LIBRARY_PATH:-}"
           export PATH="$PWD/toolchain/bin:$PATH"
@@ -91,15 +92,17 @@ jobs:
 
           make O=out ARCH=arm64 "$DEFCONFIG"
           if [ "$NO_KSU" = "true" ]; then
-            scripts/config --file out/.config -d KSU -d KSU_MANUAL_HOOK -d KSU_TRACEPOINT_HOOK
+            scripts/config --file out/.config \
+              -d KSU \
+              -d KSU_MANUAL_SU \
+              -d KPM
           else
             scripts/config --file out/.config \
               -e KSU \
-              -e KSU_MANUAL_HOOK \
-              -d KSU_TRACEPOINT_HOOK \
-              -e KSU_MANUAL_HOOK_AUTO_SETUID_HOOK \
-              -e KSU_MANUAL_HOOK_AUTO_INITRC_HOOK \
-              -e KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
+              -e KSU_MANUAL_SU \
+              -e KPM \
+              -e KALLSYMS \
+              -e KALLSYMS_ALL
           fi
           make O=out ARCH=arm64 olddefconfig
           grep -q '^CONFIG_KSU=y$' out/.config || [ "$NO_KSU" = "true" ]
@@ -116,11 +119,11 @@ jobs:
           test -f out/arch/arm64/boot/Image
           test -f out/arch/arm64/boot/dtbo.img
           cat out/include/generated/utsrelease.h
-          grep -Fq '#define UTS_RELEASE "4.4.302-p6-NguyenKhanhHau-ReSukiSU-4.2.0-rc3"' out/include/generated/utsrelease.h
+          grep -Fq '#define UTS_RELEASE "4.4.302-p6-NguyenKhanhHau-SukiSUNova-3.0.0"' out/include/generated/utsrelease.h
           cp out/arch/arm64/boot/Image AnyKernel3/Image
           cp out/arch/arm64/boot/dtbo.img AnyKernel3/dtbo.img
           cd AnyKernel3
-          KSU_SUFFIX=reSukiSU-v4.2.0-rc3
+          KSU_SUFFIX=SukiSUNova-v3.0.0
           if [ "$NO_KSU" = "true" ]; then KSU_SUFFIX=no-KSU; fi
           zip -r -q "../Eureka_${TARGET}_${KSU_SUFFIX}_Clang18.zip" .
 
