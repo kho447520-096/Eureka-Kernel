@@ -685,3 +685,36 @@ diff --git a/kernel/selinux/inode.c b/kernel/selinux/inode.c
 +#else
 @@ -80,0 +84 @@
 +#endif
+diff --git a/kernel/selinux/selinux.c b/kernel/selinux/selinux.c
+--- a/kernel/selinux/selinux.c
++++ b/kernel/selinux/selinux.c
+@@ -3,0 +4 @@
++#include <linux/security.h>
+@@ -8,0 +10,7 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0)
++#define selinux_cred(cred) ((struct task_security_struct *)(cred)->security)
++#ifdef CONFIG_SECURITY_SELINUX_DEVELOP
++extern int selinux_enforcing;
++#endif
++#endif
++
+@@ -74,0 +83,3 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0)
++    selinux_enforcing = enforce;
++#else
+@@ -76,0 +88 @@
++#endif
+@@ -80,0 +93,11 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0)
++    if (!selinux_enabled) {
++        return false;
++    }
++
++#ifdef CONFIG_SECURITY_SELINUX_DEVELOP
++    return selinux_enforcing;
++#else
++    return true;
++#endif
++#else
+@@ -90,0 +114 @@
++#endif
