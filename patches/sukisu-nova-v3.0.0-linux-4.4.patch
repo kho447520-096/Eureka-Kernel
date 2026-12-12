@@ -330,3 +330,15 @@ diff --git a/kernel/hook/syscall_event_bridge.c b/kernel/hook/syscall_event_brid
  
  #include "arch.h"
  #include "klog.h" // IWYU pragma: keep
+diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manager.c
+--- a/kernel/hook/syscall_hook_manager.c
++++ b/kernel/hook/syscall_hook_manager.c
+@@ -143,7 +143,7 @@ void __init ksu_syscall_hook_manager_init(void)
+     ksu_register_syscall_hook(__NR_faccessat, ksu_hook_faccessat);
+ 
+ #ifdef CONFIG_HAVE_SYSCALL_TRACEPOINTS
+-    ret = register_trace_prio_sys_enter(ksu_sys_enter_handler, NULL, INT_MIN);
++    ret = register_trace_sys_enter(ksu_sys_enter_handler, NULL);
+ #ifndef CONFIG_KRETPROBES
+     ksu_mark_running_process_locked();
+ #endif
