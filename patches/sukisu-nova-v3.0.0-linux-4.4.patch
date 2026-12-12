@@ -718,3 +718,326 @@ diff --git a/kernel/selinux/selinux.c b/kernel/selinux/selinux.c
 +#else
 @@ -90,0 +114 @@
 +#endif
+--- a/kernel/selinux/rules.c
++++ b/kernel/selinux/rules.c
+@@ -6,0 +7 @@
++#include <linux/spinlock.h>
+@@ -8,0 +10 @@
++#include <linux/vmalloc.h>
+@@ -24 +26,8 @@
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0)
++extern rwlock_t policy_rwlock;
++static u32 ksu_policy_seqno;
++static bool ksu_original_types_initialized;
++#endif
++
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0) || \
++    LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0)
+@@ -32 +41,5 @@
+-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0)
++    avc_ss_reset(seqno);
++    selnl_notify_policyload(seqno);
++    selinux_status_update_policyload(seqno);
++#elif (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 4, 0))
+@@ -44,0 +58,58 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0)
++static void ksu_apply_default_rules(struct policydb *db)
++{
++    ksu_type(db, KERNEL_SU_DOMAIN, "domain");
++    ksu_permissive(db, KERNEL_SU_DOMAIN);
++    ksu_typeattribute(db, KERNEL_SU_DOMAIN, "mlstrustedsubject");
++    ksu_typeattribute(db, KERNEL_SU_DOMAIN, "netdomain");
++    ksu_typeattribute(db, KERNEL_SU_DOMAIN, "bluetoothdomain");
++
++    ksu_type(db, KERNEL_SU_FILE, "file_type");
++    ksu_typeattribute(db, KERNEL_SU_FILE, "mlstrustedobject");
++    ksu_allow(db, "domain", KERNEL_SU_FILE, ALL, ALL);
++    ksu_allow(db, KERNEL_SU_DOMAIN, ALL, ALL, ALL);
++
++    if (db->policyvers >= POLICYDB_VERSION_XPERMS_IOCTL) {
++        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "blk_file", ALL);
++        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "fifo_file", ALL);
++        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "chr_file", ALL);
++        ksu_allowxperm(db, KERNEL_SU_DOMAIN, ALL, "file", ALL);
++    }
++
++    ksu_allow(db, "init", KERNEL_SU_DOMAIN, ALL, ALL);
++    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "dir", "search");
++    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "dir", "read");
++    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "file", "open");
++    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "file", "read");
++    ksu_allow(db, "servicemanager", KERNEL_SU_DOMAIN, "process", "getattr");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "process", "sigchld");
++    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "dir", "search");
++    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "read");
++    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "open");
++    ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "file", "getattr");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fd", "use");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "write");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "read");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "open");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "fifo_file", "getattr");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "read");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "write");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "connectto");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "getopt");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "unix_stream_socket", "getattr");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "execute");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "getattr");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "map");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "read");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "memfd_file", "write");
++    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "dir", "search");
++    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "file", "read");
++    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "file", "open");
++    ksu_allow(db, "hwservicemanager", KERNEL_SU_DOMAIN, "process", "getattr");
++    ksu_allow(db, "domain", KERNEL_SU_DOMAIN, "binder", ALL);
++    ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "getpgid");
++    ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "sigkill");
++}
++#endif
++
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0)
+@@ -170,0 +242,140 @@
++#else
++static struct policydb *ksu_dup_legacy_policydb(size_t *policy_len, u32 *type_count, u32 *policyvers)
++{
++    int ret;
++    size_t len;
++    size_t serialized_len;
++    void *data;
++    struct policy_file fp;
++    struct policydb *copy;
++    int android_netlink_route;
++    int android_netlink_getneigh;
++
++    read_lock(&policy_rwlock);
++    len = policydb.len + (size_t)policydb.p_types.nprim * (sizeof(u32) + sizeof(u64));
++    *policy_len = policydb.len;
++    *type_count = policydb.p_types.nprim;
++    *policyvers = policydb.policyvers;
++    android_netlink_route = policydb.android_netlink_route;
++    android_netlink_getneigh = policydb.android_netlink_getneigh;
++    read_unlock(&policy_rwlock);
++
++    data = vmalloc(len);
++    if (!data)
++        return ERR_PTR(-ENOMEM);
++
++    fp.data = data;
++    fp.len = len;
++    read_lock(&policy_rwlock);
++    if (policydb.len != *policy_len || policydb.p_types.nprim != *type_count ||
++        policydb.policyvers != *policyvers) {
++        read_unlock(&policy_rwlock);
++        ret = -EAGAIN;
++        goto out_free_data;
++    }
++    ret = policydb_write(&policydb, &fp);
++    read_unlock(&policy_rwlock);
++    if (ret)
++        goto out_free_data;
++
++    serialized_len = len - fp.len;
++    if (serialized_len >= 24) {
++        u32 *config = (u32 *)((unsigned long)data + 20);
++        if (android_netlink_route)
++            *config |= POLICYDB_CONFIG_ANDROID_NETLINK_ROUTE;
++        if (android_netlink_getneigh)
++            *config |= POLICYDB_CONFIG_ANDROID_NETLINK_GETNEIGH;
++    }
++
++    copy = kzalloc(sizeof(*copy), GFP_KERNEL);
++    if (!copy) {
++        ret = -ENOMEM;
++        goto out_free_data;
++    }
++
++    fp.data = data;
++    fp.len = serialized_len;
++    ret = policydb_read(copy, &fp);
++    if (ret) {
++        kfree(copy);
++        goto out_free_data;
++    }
++    copy->len = serialized_len;
++    kvfree(data);
++    return copy;
++
++out_free_data:
++    kvfree(data);
++    return ERR_PTR(ret);
++}
++
++static int ksu_commit_legacy_policydb(struct policydb *new_policy, size_t old_len, u32 old_type_count,
++                                      u32 old_policyvers)
++{
++    struct policydb *old_policy;
++    u32 seqno;
++
++    old_policy = kmalloc(sizeof(*old_policy), GFP_KERNEL);
++    if (!old_policy)
++        return -ENOMEM;
++
++    write_lock(&policy_rwlock);
++    if (policydb.len != old_len || policydb.p_types.nprim != old_type_count ||
++        policydb.policyvers != old_policyvers) {
++        write_unlock(&policy_rwlock);
++        kfree(old_policy);
++        return -EAGAIN;
++    }
++
++    seqno = ksu_policy_seqno + 1;
++    if (!seqno)
++        seqno = 1;
++    if (ksu_original_types_initialized) {
++        if (!ksu_advance_original_types(&policydb, &policydb, ksu_policy_seqno, seqno))
++            pr_warn("failed to advance original type metadata\n");
++    } else {
++        if (!ksu_set_original_types(&policydb, &policydb, seqno))
++            pr_warn("failed to save original type metadata\n");
++        else
++            ksu_original_types_initialized = true;
++    }
++    ksu_policy_seqno = seqno;
++
++    *old_policy = policydb;
++    policydb = *new_policy;
++    write_unlock(&policy_rwlock);
++
++    kfree(new_policy);
++    policydb_destroy(old_policy);
++    kfree(old_policy);
++    reset_avc_cache(seqno);
++    return 0;
++}
++
++void apply_kernelsu_rules(void)
++{
++    struct policydb *db;
++    size_t old_len;
++    u32 old_type_count;
++    u32 old_policyvers;
++    int ret;
++
++    if (!getenforce())
++        pr_info("SELinux permissive or disabled, apply rules!\n");
++
++    pr_warn("legacy SELinux policy backup is unavailable; SELinux hide backup is disabled\n");
++    db = ksu_dup_legacy_policydb(&old_len, &old_type_count, &old_policyvers);
++    if (IS_ERR(db)) {
++        pr_err("failed to duplicate SELinux policy: %ld\n", PTR_ERR(db));
++        return;
++    }
++
++    ksu_apply_default_rules(db);
++    ret = ksu_commit_legacy_policydb(db, old_len, old_type_count, old_policyvers);
++    if (ret) {
++        policydb_destroy(db);
++        kfree(db);
++        pr_err("failed to commit SELinux policy update: %d\n", ret);
++    }
++}
++#endif
+@@ -436,0 +648 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0)
+@@ -542,0 +755,97 @@
++#else
++int handle_sepolicy(void __user *user_data, u64 data_len)
++{
++    struct sepol_batch_cursor cursor;
++    struct policydb *db;
++    size_t old_len;
++    u32 old_type_count;
++    u32 old_policyvers;
++    u8 *payload;
++    int ret;
++    int success_cmd_count = 0;
++    u32 cmd_index = 0;
++
++    if (!user_data || !data_len)
++        return -EINVAL;
++    if (data_len > KSU_SEPOLICY_MAX_BATCH_SIZE)
++        return -E2BIG;
++
++    payload = kvmalloc((size_t)data_len, GFP_KERNEL);
++    if (!payload)
++        return -ENOMEM;
++    if (copy_from_user(payload, user_data, (size_t)data_len)) {
++        ret = -EFAULT;
++        goto out_free;
++    }
++
++    cursor.cur = payload;
++    cursor.end = payload + (size_t)data_len;
++    while (cursor.cur < cursor.end) {
++        struct sepol_data header;
++        const char *args[KSU_SEPOLICY_MAX_ARGS] = { 0 };
++        int expected_argc;
++        u32 arg_index;
++
++        ret = sepol_read_cmd_header(&cursor, &header);
++        if (ret < 0)
++            goto out_free;
++        expected_argc = sepol_expected_argc(header.cmd);
++        if (expected_argc < 0 || expected_argc > KSU_SEPOLICY_MAX_ARGS) {
++            ret = -EINVAL;
++            goto out_free;
++        }
++        for (arg_index = 0; arg_index < (u32)expected_argc; arg_index++) {
++            ret = sepol_read_string(&cursor, &args[arg_index]);
++            if (ret < 0)
++                goto out_free;
++        }
++    }
++
++    if (!getenforce())
++        pr_info("SELinux permissive or disabled when handle policy!\n");
++
++    db = ksu_dup_legacy_policydb(&old_len, &old_type_count, &old_policyvers);
++    if (IS_ERR(db)) {
++        ret = PTR_ERR(db);
++        goto out_free;
++    }
++
++    cursor.cur = payload;
++    cursor.end = payload + (size_t)data_len;
++    while (cursor.cur < cursor.end) {
++        struct sepol_data header;
++        const char *args[KSU_SEPOLICY_MAX_ARGS] = { 0 };
++        int expected_argc;
++        u32 arg_index;
++
++        ret = sepol_read_cmd_header(&cursor, &header);
++        if (ret < 0)
++            goto out_destroy;
++        expected_argc = sepol_expected_argc(header.cmd);
++        for (arg_index = 0; arg_index < (u32)expected_argc; arg_index++) {
++            ret = sepol_read_string(&cursor, &args[arg_index]);
++            if (ret < 0)
++                goto out_destroy;
++        }
++        ret = apply_one_sepolicy_cmd(db, &header, args);
++        if (ret < 0)
++            pr_err("sepol: cmd #%u failed, cmd=%u subcmd=%u.\n", cmd_index, header.cmd, header.subcmd);
++        else
++            success_cmd_count++;
++        cmd_index++;
++    }
++
++    ret = ksu_commit_legacy_policydb(db, old_len, old_type_count, old_policyvers);
++    if (ret)
++        goto out_destroy;
++    ret = success_cmd_count;
++    goto out_free;
++
++out_destroy:
++    policydb_destroy(db);
++    kfree(db);
++out_free:
++    kvfree(payload);
++    return ret;
++}
++#endif
