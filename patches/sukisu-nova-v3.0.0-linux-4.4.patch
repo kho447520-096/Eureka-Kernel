@@ -26,3 +26,9 @@ diff --git a/kernel/Kconfig b/kernel/Kconfig
 @@ -5 +5 @@
 -	depends on KPROBES && EXT4_FS
 +	depends on EXT4_FS
+diff --git a/kernel/Kbuild b/kernel/Kbuild
+--- a/kernel/Kbuild
++++ b/kernel/Kbuild
+@@ -1,1 +1,2 @@
++ccflags-y += -D__nocfi=
+ kernelsu-objs := core/init.o
