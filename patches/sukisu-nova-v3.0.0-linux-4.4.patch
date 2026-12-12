@@ -420,3 +420,67 @@ diff --git a/kernel/hook/arm64/patch_memory.c b/kernel/hook/arm64/patch_memory.c
 +    ret = (int)probe_kernel_write(map, src, len);
  
      clear_fixmap(FIX_TEXT_POKE0);
+ 
+diff --git a/kernel/infra/file_wrapper.c b/kernel/infra/file_wrapper.c
+index 795d94d..2e335cc 100644
+--- a/kernel/infra/file_wrapper.c
++++ b/kernel/infra/file_wrapper.c
+@@ -14,0 +15 @@
++#include <linux/module.h>
+@@ -89,0 +91 @@ static ssize_t ksu_wrapper_write_iter(struct kiocb *iocb, struct iov_iter *iovi)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0)
+@@ -106,0 +109 @@ static int ksu_wrapper_iopoll(struct kiocb *kiocb, bool spin)
++#endif
+@@ -116,0 +120 @@ static int ksu_wrapper_iterate(struct file *fp, struct dir_context *dc)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 7, 0)
+@@ -122,0 +127 @@ static int ksu_wrapper_iterate_shared(struct file *fp, struct dir_context *dc)
++#endif
+@@ -124 +129 @@ static int ksu_wrapper_iterate_shared(struct file *fp, struct dir_context *dc)
+-static __poll_t ksu_wrapper_poll(struct file *fp, struct poll_table_struct *pts)
++static unsigned int ksu_wrapper_poll(struct file *fp, struct poll_table_struct *pts)
+@@ -299,0 +305 @@ static void ksu_wrapper_show_fdinfo(struct seq_file *m, struct file *f)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 5, 0)
+@@ -306,0 +313 @@ static ssize_t ksu_wrapper_copy_file_range(struct file *file_in, loff_t pos_in,
++#endif
+@@ -307,0 +315 @@ static ssize_t ksu_wrapper_copy_file_range(struct file *file_in, loff_t pos_in,
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 3, 0)
+@@ -325,0 +334 @@ static loff_t ksu_wrapper_remap_file_range(struct file *file_in, loff_t pos_in,
++#endif
+@@ -326,0 +336 @@ static loff_t ksu_wrapper_remap_file_range(struct file *file_in, loff_t pos_in,
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 5, 0)
+@@ -335,0 +346 @@ static int ksu_wrapper_fadvise(struct file *fp, loff_t off1, loff_t off2, int fl
++#endif
+@@ -365,0 +377 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0)
+@@ -366,0 +379 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#endif
+@@ -369,0 +383 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 7, 0)
+@@ -370,0 +385 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#endif
+@@ -377 +392 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
+-#else
++#elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 0, 0)
+@@ -395,0 +411 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 5, 0)
+@@ -396,0 +413,2 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#endif
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 3, 0)
+@@ -397,0 +416,2 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#endif
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 5, 0)
+@@ -398,0 +419 @@ static struct ksu_file_wrapper *ksu_create_file_wrapper(struct file *fp)
++#endif
+@@ -433 +454 @@ static const struct dentry_operations ksu_file_wrapper_d_ops = { .d_dname = ksu_
+-#else
++#elif LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0)
+@@ -492,0 +514,6 @@ err:
++#else
++static struct file *ksu_anon_inode_create_getfile_compat(const char *name, const struct file_operations *fops,
++                                                         void *priv, int flags, const struct inode *context_inode)
++{
++    return anon_inode_getfile(name, fops, priv, flags);
++}
+@@ -587 +614 @@ void __init ksu_file_wrapper_init(void)
+-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 16, 0)
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) && LINUX_VERSION_CODE < KERNEL_VERSION(5, 16, 0)
