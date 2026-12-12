@@ -319,3 +319,14 @@ diff --git a/kernel/sulog/event.c b/kernel/sulog/event.c
  #if defined(__x86_64__) && LINUX_VERSION_CODE < KERNEL_VERSION(6, 2, 0)
  #include <linux/mm.h>
  #endif
+diff --git a/kernel/hook/syscall_event_bridge.c b/kernel/hook/syscall_event_bridge.c
+--- a/kernel/hook/syscall_event_bridge.c
++++ b/kernel/hook/syscall_event_bridge.c
+@@ -7,6 +7,7 @@
+ #include <linux/fcntl.h>
+ #include <linux/ptrace.h>
+ #include <linux/static_key.h>
++#include <linux/uaccess.h>
+ 
+ #include "arch.h"
+ #include "klog.h" // IWYU pragma: keep
