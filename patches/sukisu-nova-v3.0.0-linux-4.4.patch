@@ -238,14 +238,17 @@ diff --git a/kernel/infra/seccomp_cache.c b/kernel/infra/seccomp_cache.c
  #include <linux/uaccess.h>
  #include <linux/filter.h>
  #include <linux/seccomp.h>
-@@ -9,0 +13,5 @@
+@@ -11 +20,6 @@
 +#if defined(SECCOMP_ARCH_NATIVE_NR)
 +#include <linux/refcount.h>
 +#endif
 +
 +#if defined(SECCOMP_ARCH_NATIVE_NR)
  struct action_cache {
-@@ -65,0 +73,13 @@
+@@ -63,3 +72,16 @@
+     }
+ #endif
+ }
 +#else
 +void ksu_seccomp_clear_cache(struct seccomp_filter *filter, int nr)
 +{
