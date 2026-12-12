@@ -194,3 +194,128 @@ diff --git a/kernel/hook/lsm_hook.c b/kernel/hook/lsm_hook.c
          pr_err("lsm_hook: failed to restore %s\n", hook->head_name ?: "unknown");
          mutex_unlock(&ksu_lsm_hook_lock);
          return;
+diff --git a/kernel/hook/setuid_hook.c b/kernel/hook/setuid_hook.c
+--- a/kernel/hook/setuid_hook.c
++++ b/kernel/hook/setuid_hook.c
+@@ -6,7 +6,9 @@
+ #include <linux/seccomp.h>
+ #include <linux/printk.h>
+ #include <linux/sched.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+ #include <linux/sched/signal.h>
++#endif
+ #include <linux/string.h>
+ #include <linux/types.h>
+ #include <linux/uaccess.h>
+diff --git a/kernel/hook/tp_marker.c b/kernel/hook/tp_marker.c
+--- a/kernel/hook/tp_marker.c
++++ b/kernel/hook/tp_marker.c
+@@ -3,8 +3,12 @@
+ #include "linux/cred.h"
+ #include <linux/spinlock.h>
+ #include <linux/version.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+ #include <linux/sched/signal.h>
+ #include <linux/sched/task.h>
++#else
++#include <linux/sched.h>
++#endif
+ 
+ #include "policy/allowlist.h"
+ #include "selinux/selinux.h"
+diff --git a/kernel/infra/seccomp_cache.c b/kernel/infra/seccomp_cache.c
+--- a/kernel/infra/seccomp_cache.c
++++ b/kernel/infra/seccomp_cache.c
+@@ -1,7 +1,11 @@
+ #include <linux/version.h>
+ #include <linux/fs.h>
+ #include <linux/nsproxy.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+ #include <linux/sched/task.h>
++#else
++#include <linux/sched.h>
++#endif
+ #include <linux/uaccess.h>
+ #include <linux/filter.h>
+ #include <linux/seccomp.h>
+diff --git a/kernel/infra/su_mount_ns.c b/kernel/infra/su_mount_ns.c
+--- a/kernel/infra/su_mount_ns.c
++++ b/kernel/infra/su_mount_ns.c
+@@ -8,11 +8,15 @@
+ #include <linux/namei.h>
+ #include <linux/proc_ns.h>
+ #include <linux/pid.h>
++#include <linux/version.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+ #include <linux/sched/task.h>
++#else
++#include <linux/sched.h>
++#endif
+ #include <linux/slab.h>
+ #include <linux/syscalls.h>
+ #include <linux/task_work.h>
+-#include <linux/version.h>
+ #include <uapi/linux/mount.h>
+ 
+ #include "arch.h"
+diff --git a/kernel/infra/symbol_resolver.c b/kernel/infra/symbol_resolver.c
+--- a/kernel/infra/symbol_resolver.c
++++ b/kernel/infra/symbol_resolver.c
+@@ -2,11 +2,15 @@
+ #include <linux/kallsyms.h>
+ #include <linux/module.h>
+ #include <linux/mm.h>
++#include <linux/version.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+ #include <linux/sched/signal.h>
++#else
++#include <linux/sched.h>
++#endif
+ #include <linux/slab.h>
+ #include <linux/sort.h>
+ #include <linux/string.h>
+-#include <linux/version.h>
+ 
+ #include "infra/symbol_resolver.h"
+ 
+diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
+--- a/kernel/policy/app_profile.c
++++ b/kernel/policy/app_profile.c
+@@ -4,13 +4,15 @@
+ #include <linux/capability.h>
+ #include <linux/cred.h>
+ #include <linux/sched.h>
++#include <linux/version.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+ #include <linux/sched/user.h>
+ #include <linux/sched/signal.h>
++#endif
+ #include <linux/seccomp.h>
+ #include <linux/slab.h>
+ #include <linux/thread_info.h>
+ #include <linux/uidgid.h>
+-#include <linux/version.h>
+ #include <linux/tty.h>
+ #include "objsec.h"
+ 
+diff --git a/kernel/sulog/event.c b/kernel/sulog/event.c
+--- a/kernel/sulog/event.c
++++ b/kernel/sulog/event.c
+@@ -4,12 +4,16 @@
+ #include <linux/gfp.h>
+ #include <linux/minmax.h>
+ #include <linux/overflow.h>
++#include <linux/version.h>
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
+ #include <linux/sched/signal.h>
++#else
++#include <linux/sched.h>
++#endif
+ #include <linux/slab.h>
+ #include <linux/string.h>
+ #include <linux/uaccess.h>
+ 
+-#include <linux/version.h>
+ #if defined(__x86_64__) && LINUX_VERSION_CODE < KERNEL_VERSION(6, 2, 0)
+ #include <linux/mm.h>
+ #endif
