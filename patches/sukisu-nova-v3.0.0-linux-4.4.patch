@@ -484,3 +484,26 @@ index 795d94d..2e335cc 100644
 @@ -587 +614 @@ void __init ksu_file_wrapper_init(void)
 -#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 16, 0)
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) && LINUX_VERSION_CODE < KERNEL_VERSION(5, 16, 0)
+diff --git a/kernel/infra/event_queue.c b/kernel/infra/event_queue.c
+--- a/kernel/infra/event_queue.c
++++ b/kernel/infra/event_queue.c
+@@ -4,0 +5 @@
++#include <linux/eventpoll.h>
+@@ -372 +373 @@
+-__poll_t ksu_event_queue_poll(struct ksu_event_queue *queue, struct file *file, poll_table *wait)
++unsigned int ksu_event_queue_poll(struct ksu_event_queue *queue, struct file *file, poll_table *wait)
+@@ -374 +375 @@
+-    __poll_t mask = 0;
++    unsigned int mask = 0;
+diff --git a/kernel/infra/event_queue.h b/kernel/infra/event_queue.h
+--- a/kernel/infra/event_queue.h
++++ b/kernel/infra/event_queue.h
+@@ -58 +58 @@
+-__poll_t ksu_event_queue_poll(struct ksu_event_queue *queue, struct file *file, poll_table *wait);
++unsigned int ksu_event_queue_poll(struct ksu_event_queue *queue, struct file *file, poll_table *wait);
+diff --git a/kernel/sulog/fd.c b/kernel/sulog/fd.c
+--- a/kernel/sulog/fd.c
++++ b/kernel/sulog/fd.c
+@@ -22 +22 @@
+-static __poll_t ksu_sulog_poll(struct file *file, poll_table *wait)
++static unsigned int ksu_sulog_poll(struct file *file, poll_table *wait)
