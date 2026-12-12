@@ -69,3 +69,12 @@ diff --git a/kernel/hook/syscall_hook_manager.c b/kernel/hook/syscall_hook_manag
 @@ -11 +11 @@
 -#include <linux/sched/task_stack.h>
 +#include <asm/processor.h>
+diff --git a/kernel/feature/sucompat.c b/kernel/feature/sucompat.c
+--- a/kernel/feature/sucompat.c
++++ b/kernel/feature/sucompat.c
+@@ -94 +94 @@
+-    strncpy_from_user_nofault(path, *filename_user, sizeof(path));
++    strncpy_from_user(path, *filename_user, sizeof(path));
+@@ -129 +129 @@
+-    strncpy_from_user_nofault(path, *filename_user, sizeof(path));
++    strncpy_from_user(path, *filename_user, sizeof(path));
