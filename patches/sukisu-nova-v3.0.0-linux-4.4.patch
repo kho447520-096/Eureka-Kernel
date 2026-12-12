@@ -1,0 +1,28 @@
+diff --git a/kernel/core/init.c b/kernel/core/init.c
+--- a/kernel/core/init.c
++++ b/kernel/core/init.c
+@@ -279,5 +279,7 @@
+-#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
+-MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
+-#else
+-MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
+-#endif
++#ifdef MODULE_IMPORT_NS
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 13, 0)
++MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
++#else
++MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
++#endif
++#endif
+diff --git a/kernel/hook/syscall_hook.h b/kernel/hook/syscall_hook.h
+--- a/kernel/hook/syscall_hook.h
++++ b/kernel/hook/syscall_hook.h
+@@ -7 +7 @@
+-#elif defined(__riscv)
++#elif defined(__aarch64__) || defined(__riscv)
+diff --git a/kernel/Kconfig b/kernel/Kconfig
+--- a/kernel/Kconfig
++++ b/kernel/Kconfig
+@@ -5 +5 @@
+-	depends on KPROBES && EXT4_FS
++	depends on EXT4_FS

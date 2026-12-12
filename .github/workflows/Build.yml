@@ -54,7 +54,7 @@ jobs:
           git -C KernelSU fetch --depth 1 origin tag v3.0.0
           git -C KernelSU checkout v3.0.0
           test "$(git -C KernelSU rev-parse HEAD)" = "c60f21b9e00e35e898f8d21e0612465b76b9beec"
-          sed -i 's/depends on KPROBES && EXT4_FS/depends on EXT4_FS/' KernelSU/kernel/Kconfig
+          patch -d KernelSU -p1 < patches/sukisu-nova-v3.0.0-linux-4.4.patch
           ln -sfn ../KernelSU/kernel drivers/kernelsu
           grep -q 'obj-$(CONFIG_KSU) += kernelsu/' drivers/Makefile
           grep -q 'source "drivers/kernelsu/Kconfig"' drivers/Kconfig
