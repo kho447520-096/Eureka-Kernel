@@ -661,5 +661,5 @@ diff --git a/kernel/extension/cpu_spoof.c b/kernel/extension/cpu_spoof.c
 +
 @@ -129,0 +137 @@
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
-@@ -209,0 +218 @@
+@@ -210,0 +219 @@
 +#endif
