@@ -285,10 +285,11 @@ diff --git a/kernel/infra/su_mount_ns.c b/kernel/infra/su_mount_ns.c
 diff --git a/kernel/infra/symbol_resolver.c b/kernel/infra/symbol_resolver.c
 --- a/kernel/infra/symbol_resolver.c
 +++ b/kernel/infra/symbol_resolver.c
-@@ -2,11 +2,15 @@
+@@ -2,14 +2,33 @@
  #include <linux/kallsyms.h>
  #include <linux/module.h>
  #include <linux/mm.h>
++#include <linux/overflow.h>
 +#include <linux/version.h>
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
  #include <linux/sched/signal.h>
@@ -302,6 +303,23 @@ diff --git a/kernel/infra/symbol_resolver.c b/kernel/infra/symbol_resolver.c
  
  #include "infra/symbol_resolver.h"
  
++#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 12, 0)
++static inline void *ksu_kvmalloc_array(size_t n, size_t size, gfp_t flags)
++{
++    size_t bytes;
++
++    if (check_mul_overflow(n, size, &bytes)) {
++        return NULL;
++    }
++
++    return kvmalloc(bytes, flags);
++}
++#define kvmalloc_array ksu_kvmalloc_array
++#endif
++
+ // https://github.com/torvalds/linux/commit/89245600941e4e0f87d77f60ee269b5e61ef4e49
+ #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 1, 0)
+ #define USE_KCFI 1
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
 --- a/kernel/policy/app_profile.c
 +++ b/kernel/policy/app_profile.c
