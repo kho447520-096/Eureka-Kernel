@@ -265,7 +265,7 @@ diff --git a/kernel/infra/seccomp_cache.c b/kernel/infra/seccomp_cache.c
 diff --git a/kernel/infra/su_mount_ns.c b/kernel/infra/su_mount_ns.c
 --- a/kernel/infra/su_mount_ns.c
 +++ b/kernel/infra/su_mount_ns.c
-@@ -8,11 +8,15 @@
+@@ -8,11 +8,14 @@
  #include <linux/namei.h>
  #include <linux/proc_ns.h>
  #include <linux/pid.h>
@@ -279,7 +279,7 @@ diff --git a/kernel/infra/su_mount_ns.c b/kernel/infra/su_mount_ns.c
  #include <linux/syscalls.h>
  #include <linux/task_work.h>
 -#include <linux/version.h>
- #include <uapi/linux/mount.h>
+-#include <uapi/linux/mount.h>
  
  #include "arch.h"
 diff --git a/kernel/infra/symbol_resolver.c b/kernel/infra/symbol_resolver.c
