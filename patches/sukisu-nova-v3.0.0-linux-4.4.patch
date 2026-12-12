@@ -676,3 +676,12 @@ diff --git a/kernel/runtime/ksud_integration.c b/kernel/runtime/ksud_integration
 @@ -378 +384 @@
 -        append_count = copy_to_iter(KERNEL_SU_RC + ksu_rc_pos, ksu_rc_len - ksu_rc_pos, to);
 +        append_count = copy_to_iter((void *)(KERNEL_SU_RC + ksu_rc_pos), ksu_rc_len - ksu_rc_pos, to);
+diff --git a/kernel/selinux/inode.c b/kernel/selinux/inode.c
+--- a/kernel/selinux/inode.c
++++ b/kernel/selinux/inode.c
+@@ -79,0 +80,3 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 1, 0)
++    return (struct inode_security_struct *)inode->i_security;
++#else
+@@ -80,0 +84 @@
++#endif
