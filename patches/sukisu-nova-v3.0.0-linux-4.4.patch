@@ -323,23 +323,23 @@ diff --git a/kernel/infra/symbol_resolver.c b/kernel/infra/symbol_resolver.c
 diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
 --- a/kernel/policy/app_profile.c
 +++ b/kernel/policy/app_profile.c
-@@ -4,13 +4,15 @@
- #include <linux/capability.h>
- #include <linux/cred.h>
- #include <linux/sched.h>
+@@ -6,0 +7,2 @@
 +#include <linux/version.h>
 +#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 11, 0)
- #include <linux/sched/user.h>
- #include <linux/sched/signal.h>
+@@ -8,0 +11 @@
 +#endif
- #include <linux/seccomp.h>
- #include <linux/slab.h>
- #include <linux/thread_info.h>
- #include <linux/uidgid.h>
+@@ -13 +15,0 @@
 -#include <linux/version.h>
- #include <linux/tty.h>
- #include "objsec.h"
- 
+@@ -60,0 +63 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0)
+@@ -61,0 +65,3 @@
++#else
++        GROUP_AT(group_info, i) = kgid;
++#endif
+@@ -105,0 +112 @@
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0)
+@@ -106,0 +114 @@
++#endif
 diff --git a/kernel/sulog/event.c b/kernel/sulog/event.c
 --- a/kernel/sulog/event.c
 +++ b/kernel/sulog/event.c
@@ -646,16 +646,3 @@ diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
 @@ -429 +452 @@
 -        kernel_write(fp, &p->profile, sizeof(p->profile), &off);
 +        ksu_kernel_write(fp, &p->profile, sizeof(p->profile), &off);
-diff --git a/kernel/policy/app_profile.c b/kernel/policy/app_profile.c
---- a/kernel/policy/app_profile.c
-+++ b/kernel/policy/app_profile.c
-@@ -60,0 +61 @@
-+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0)
-@@ -61,0 +63,3 @@
-+#else
-+        GROUP_AT(group_info, i) = kgid;
-+#endif
-@@ -105,0 +110 @@
-+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 9, 0)
-@@ -106,0 +112 @@
-+#endif
