@@ -610,3 +610,39 @@ diff --git a/kernel/manager/pkg_observer.c b/kernel/manager/pkg_observer.c
 +#else
 +    if (fsnotify_add_mark(m, g, inode, NULL, 0)) {
 +#endif
+diff --git a/kernel/policy/allowlist.c b/kernel/policy/allowlist.c
+--- a/kernel/policy/allowlist.c
++++ b/kernel/policy/allowlist.c
+@@ -28,0 +29,23 @@
++#if LINUX_VERSION_CODE < KERNEL_VERSION(4, 14, 0)
++static inline ssize_t ksu_kernel_write(struct file *file, const void *buf, size_t count, loff_t *pos)
++{
++    ssize_t written = kernel_write(file, (const char *)buf, count, *pos);
++
++    if (written > 0) {
++        *pos += written;
++    }
++
++    return written;
++}
++#else
++#define ksu_kernel_write kernel_write
++#endif
++
++#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 8, 0) && !defined(TWA_RESUME)
++#define TWA_RESUME true
++#endif
++
++#ifndef fallthrough
++#define fallthrough __attribute__((fallthrough))
++#endif
++
+@@ -417 +440 @@
+-    if (kernel_write(fp, &magic, sizeof(magic), &off) != sizeof(magic)) {
++    if (ksu_kernel_write(fp, &magic, sizeof(magic), &off) != sizeof(magic)) {
+@@ -422 +445 @@
+-    if (kernel_write(fp, &version, sizeof(version), &off) != sizeof(version)) {
++    if (ksu_kernel_write(fp, &version, sizeof(version), &off) != sizeof(version)) {
+@@ -429 +452 @@
+-        kernel_write(fp, &p->profile, sizeof(p->profile), &off);
++        ksu_kernel_write(fp, &p->profile, sizeof(p->profile), &off);
